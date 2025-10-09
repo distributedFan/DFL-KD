@@ -77,13 +77,14 @@ class dispfd(object):
                 else:
                     self.logger.info("Choose all clients aka FULLY CONNECTED!")
 
-                # aggregate models
-                w_local_mdl = self._aggregate_func(clnt_idx, self.args.num_clients,
-                                                   client_num_per_round, nei_indexs,
-                                                   w_per_mdls_lstrd)
 
-                # local training
+
+
                 client = self.client_list[clnt_idx]
+
+                # aggregate models
+                w_local_mdl = self.feature_knowledge_distillation_aggregation(client, nei_indexs, w_per_mdls_lstrd, round_idx)
+                # local training
                 w_local_mdl, p_test_before_metric = \
                     client.train(copy.deepcopy(w_local_mdl), w_per_mdls[clnt_idx], round_idx)
                 w_per_mdls[clnt_idx] = copy.deepcopy(w_local_mdl)
@@ -183,6 +184,12 @@ class dispfd(object):
                     w_tmp[k] += w_per_mdls_lstrd[clnt][k] * w
 
         return w_tmp
+
+    def feature_knowledge_distillation_aggregation(self, cur_client, nei_indexs, w_per_mdls_lstrd, round):
+        w_nei = [w_per_mdls_lstrd[i] for i in nei_indexs]
+        w_local = copy.deepcopy(w_per_mdls_lstrd[cur_client.client_idx])
+        weights = cur_client.train_kd(self.test_global, w_local, w_nei, round)
+        return weights
 
     def _local_test_on_all_clients(self, tst_results_ths_round, round_idx):
             self.logger.info("################local_test_on_all_clients after local training in communication round: {}".format(round_idx))

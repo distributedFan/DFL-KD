@@ -80,6 +80,7 @@ def main(args):
     # create model.
     model = create_model(model_name=args.model, class_num=len(dataset[-1][0]))
     model_trainer = MyModelTrainer(model, args, logger)
+    logger.info(model)
 
     print("torch version{}".format(torch.__version__))
     device = torch.device("cuda:" + str(args.gpu) if torch.cuda.is_available() else "cpu")
@@ -92,7 +93,7 @@ if __name__ == "__main__":
     parser.add_argument("--dataset", type=str, default="cifar10")
     parser.add_argument("--model", type=str, default="resnet18")
     parser.add_argument("--train", type=int, default=1, choices=[0,1])
-    parser.add_argument("--algorithm", type=str, default="FedAvg")
+    parser.add_argument("--algorithm", type=str, default="Fedfkd")
     parser.add_argument("--batch_size", type=int, default=64)
     parser.add_argument("--gen_batch_size", type=int, default=32, help='number of samples from generator')
     parser.add_argument('--client_optimizer', type=str, default='sgd',help='SGD with momentum')
@@ -107,6 +108,8 @@ if __name__ == "__main__":
     parser.add_argument("--embedding", type=int, default=0, help="Use embedding layer in generator network")
     parser.add_argument("--num_rounds", type=int, default=300)
     parser.add_argument("--local_epochs", type=int, default=1)
+    parser.add_argument("--kd_epochs", type=int, default=5)
+    parser.add_argument("--kd_layers", type=int, default=3)
     parser.add_argument("--num_clients", type=int, default=100, help="Number of clients")
     parser.add_argument("--frac", type=float, default=0.1, help="communication fraction each round")
     parser.add_argument("--K", type=int, default=1, help="Computation steps")

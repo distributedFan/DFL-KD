@@ -77,14 +77,14 @@ class ResNet(nn.Module):
     # 定义前向传播函数，输入图像为x，输出预测数据
     def forward(self, x):
         out = F.relu(self.bn1(self.conv1(x)))  # 第一个卷积和第一个批归一化后用ReLU函数激活
-        out = self.layer1(out)  # 第一层传播
-        out = self.layer2(out)  # 第二层传播
-        out = self.layer3(out)  # 第三层传播
-        out = self.layer4(out)  # 第四层传播
-        out = F.avg_pool2d(out, 4)  # 经过一次4×4的平均池化
+        r1 = self.layer1(out)  # 第一层传播
+        r2 = self.layer2(r1)  # 第二层传播
+        r3 = self.layer3(r2)  # 第三层传播
+        r4 = self.layer4(r3)  # 第四层传播
+        out = F.avg_pool2d(r4, 4)  # 经过一次4×4的平均池化
         out = out.view(out.size(0), -1)  # 将数据flatten平坦化
         out = self.linear(out)  # 全连接传播
-        return out
+        return out, [r1, r2, r3, r4]
 
 
 

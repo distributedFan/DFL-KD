@@ -47,3 +47,13 @@ class Client:
         metrics = self.model_trainer.test(test_data, self.device, self.args)
         return metrics
 
+    def train_kd(self, public_data, w_local, w_nei, round):
+        self.model_trainer.set_model_params(w_local)
+        self.model_trainer.set_id(self.client_idx)
+
+        self.model_trainer.train_kd(public_data, w_nei, self.device,
+                                                      self.args, round)
+        weights = self.model_trainer.get_model_params()
+        return weights
+
+

@@ -73,7 +73,7 @@ def load_cifar10_data(datadir):
 
 
 def partition_data( datadir, partition, n_nets, alpha, logger):
-    # logger.info("*********partition data***************")
+    logger.info("*********partition data***************")
     X_train, y_train, X_test, y_test = load_cifar10_data(datadir)
     n_train = X_train.shape[0]
 
@@ -243,7 +243,13 @@ def load_partition_data_cifar10( data_dir, partition_method, partition_alpha, cl
         train_data_local_dict[client_idx] = train_data_local
         test_data_local_dict[client_idx] = test_data_local
 
+    rand_perm = np.random.permutation(len(cache_test_data_set))[:sum(traindata_cls_counts[0])]
+    train_data_public, test_data_public = get_dataloader_cifar10(data_dir, batch_size, batch_size,
+                                                               rand_perm, rand_perm,
+                                                               cache_train_data_set=cache_train_data_set,
+                                                               cache_test_data_set=cache_test_data_set, logger=logger)
+
     # record_part(y_test, traindata_cls_counts, test_dataidxs, logger)
 
-    return None, None, None, None, \
+    return None, None, train_data_public, test_data_public, \
            data_local_num_dict, train_data_local_dict, test_data_local_dict, traindata_cls_counts
